@@ -245,7 +245,7 @@ function PoolEl({
   const setsToShow = useMemo(
     () =>
       showCompleted ? pool.sets : pool.sets.filter((set) => set.state !== 3),
-    [pool.sets, showCompleted]
+    [pool.sets, showCompleted],
   );
   return (
     <>
@@ -501,9 +501,28 @@ function AssignDialog({
         {assignSetStation && stations.length > 0 && (
           <>
             {selectedSet.station && (
-              <ListItemText style={{ padding: "12px 0", margin: "8px 0 0" }}>
-                Assigned to station {selectedSet.station.number}
-              </ListItemText>
+              <ListItemButton
+                disabled={assigning}
+                disableGutters
+                style={{ marginTop: "8px" }}
+                onClick={async () => {
+                  setAssigning(true);
+                  try {
+                    await assignSetStation(selectedSet.id, 0);
+                    closeAll();
+                  } catch (e: unknown) {
+                    if (e instanceof Error) {
+                      openError(e.message);
+                    }
+                  } finally {
+                    setAssigning(false);
+                  }
+                }}
+              >
+                <ListItemText>
+                  Remove from station {selectedSet.station.number}
+                </ListItemText>
+              </ListItemButton>
             )}
             <List
               disablePadding
@@ -593,7 +612,7 @@ function SelectedSetDialog({
     id: number,
     winnerId: number,
     isDQ: boolean,
-    gameData: ReportGame[]
+    gameData: ReportGame[],
   ) => Promise<void>;
 }) {
   const gameData = useMemo(() => {
@@ -754,7 +773,7 @@ function SelectedSetDialog({
                       }
                       onClick={() => {
                         setReportWinnerId(
-                          reportEntrant2Score > 0 ? selectedSet.entrant2Id! : 0
+                          reportEntrant2Score > 0 ? selectedSet.entrant2Id! : 0,
                         );
                         setReportIsDq(false);
                         setReportEntrant1Score(0);
@@ -905,7 +924,7 @@ function SelectedSetDialog({
                       }
                       onClick={() => {
                         setReportWinnerId(
-                          reportEntrant1Score > 0 ? selectedSet.entrant1Id! : 0
+                          reportEntrant1Score > 0 ? selectedSet.entrant1Id! : 0,
                         );
                         setReportIsDq(false);
                         setReportEntrant2Score(0);
@@ -1127,7 +1146,7 @@ function SelectedSetDialog({
                         selectedSet.id,
                         reportWinnerId,
                         reportIsDq,
-                        gameData
+                        gameData,
                       );
                       close();
                     } catch (e: unknown) {
@@ -1241,7 +1260,7 @@ export default function TournamentEl({
     id: number,
     winnerId: number,
     isDQ: boolean,
-    gameData: ReportGame[]
+    gameData: ReportGame[],
   ) => Promise<void>;
 }) {
   const [open, setOpen] = useState(false);
@@ -1273,7 +1292,7 @@ export default function TournamentEl({
         setReportWinnerId(newSelectedSet.winnerId ?? 0);
         setReportIsDq(
           newSelectedSet.entrant1Score === -1 ||
-            newSelectedSet.entrant2Score === -1
+            newSelectedSet.entrant2Score === -1,
         );
         setReportEntrant1Score(newSelectedSet.entrant1Score ?? 0);
         setReportEntrant2Score(newSelectedSet.entrant2Score ?? 0);
